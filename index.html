@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Custom Muscle Tracker Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a0f;--surface:#12121a;--card:#1a1a26;--border:#2a2a3d;--accent:#f5c842;--accent2:#e8533a;--green:#4ade80;--blue:#60a5fa;--text:#f0eff8;--muted:#8888aa;--font-head:'Bebas Neue',sans-serif;--font:'DM Sans',sans-serif}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.6;min-height:100vh}
+.hero{background:linear-gradient(135deg,#0a0a0f 0%,#1a0f2e 50%,#0d1a12 100%);padding:48px 24px 36px;text-align:center;border-bottom:1px solid var(--border)}
+.hero-tag{display:inline-block;background:rgba(245,200,66,0.12);color:var(--accent);border:1px solid rgba(245,200,66,0.3);border-radius:20px;padding:4px 14px;font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px}
+.hero h1{font-family:var(--font-head);font-size:clamp(36px,6vw,64px);letter-spacing:2px;line-height:1;color:#fff;margin-bottom:8px}
+.hero h1 span{color:var(--accent)}
+.hero-sub{color:var(--muted);font-size:14px;margin-bottom:28px}
+.stats-bar{display:flex;justify-content:center;gap:32px;flex-wrap:wrap}
+.stat-num{font-family:var(--font-head);font-size:28px;color:var(--accent)}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.nav{display:flex;overflow-x:auto;background:var(--surface);border-bottom:1px solid var(--border);scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{flex:none;padding:14px 20px;background:none;border:none;color:var(--muted);font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
+.nav-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.nav-btn:hover:not(.active){color:var(--text)}
+.page{display:none;padding:24px;max-width:900px;margin:0 auto}
+.page.active{display:block}
+.section-title{font-family:var(--font-head);font-size:26px;letter-spacing:1px;margin-bottom:4px;color:#fff}
+.section-sub{color:var(--muted);font-size:13px;margin-bottom:24px}
+.muscle-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:28px}
+.muscle-card{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:16px 12px;text-align:center;cursor:pointer;transition:all .2s}
+.muscle-card:hover,.muscle-card.active{border-color:var(--accent);background:rgba(245,200,66,0.07)}
+.muscle-icon{font-size:28px;margin-bottom:8px;display:block}
+.muscle-name{font-size:13px;font-weight:600}
+.muscle-tag{font-size:10px;color:var(--muted);margin-top:2px}
+.exercise-panel{display:none;animation:fadeIn .3s ease}
+.exercise-panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:20px}
+.ex-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;position:relative;overflow:hidden}
+.ex-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--accent)}
+.ex-num{font-family:var(--font-head);font-size:13px;color:var(--accent)}
+.ex-name{font-size:14px;font-weight:600;margin:4px 0;color:#fff}
+.ex-sets{font-size:12px;color:var(--muted)}
+.ex-tip{font-size:11px;color:var(--blue);margin-top:6px;font-style:italic}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;text-transform:uppercase}
+.badge-green{background:rgba(74,222,128,0.15);color:var(--green)}
+.badge-amber{background:rgba(245,200,66,0.15);color:var(--accent)}
+.badge-red{background:rgba(232,83,58,0.15);color:var(--accent2)}
+.log-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-top:8px}
+.log-box h3{font-family:var(--font-head);font-size:18px;letter-spacing:1px;margin-bottom:12px;color:var(--accent)}
+.log-row{display:grid;grid-template-columns:1fr 80px 80px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.log-row:last-child{border-bottom:none}
+.log-label{font-size:13px;color:var(--muted)}
+.log-input{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--text);font-family:var(--font);font-size:13px;width:100%;text-align:center}
+.log-input:focus{outline:none;border-color:var(--accent)}
+.copy-btn{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 16px;color:var(--text);font-family:var(--font);font-size:13px;cursor:pointer;margin-top:12px;transition:all .2s}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.meal-grid{display:grid;gap:12px}
+.meal-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 20px}
+.meal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.meal-time{font-family:var(--font-head);font-size:15px;letter-spacing:1px;color:var(--accent)}
+.meal-cals{font-size:13px;color:var(--muted)}
+.meal-item{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-bottom:2px}
+.meal-item::before{content:'•';color:var(--accent);flex-shrink:0}
+.macro-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px;padding:14px;background:rgba(245,200,66,0.05);border-radius:8px;border:1px solid rgba(245,200,66,0.15)}
+.macro-item{text-align:center}
+.macro-val{font-family:var(--font-head);font-size:20px;color:var(--accent)}
+.macro-key{font-size:10px;color:var(--muted);text-transform:uppercase}
+.shaker-card{background:linear-gradient(135deg,rgba(74,222,128,0.08),rgba(96,165,250,0.08));border:1px solid rgba(74,222,128,0.25);border-radius:14px;padding:20px;margin-top:20px}
+.shaker-card h3{font-family:var(--font-head);font-size:22px;color:var(--green);letter-spacing:1px;margin-bottom:4px}
+.ingredient-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:14px}
+.ingr{background:rgba(255,255,255,0.04);border-radius:8px;padding:8px 12px;font-size:13px}
+.ingr-name{color:var(--text);font-weight:500}
+.ingr-cal{font-size:11px;color:var(--muted)}
+.total-cal{font-family:var(--font-head);font-size:36px;color:var(--green);text-align:center;margin-top:14px}
+.protein-table{width:100%;border-collapse:collapse;margin-top:4px}
+.protein-table th{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:8px 12px;text-align:left;border-bottom:1px solid var(--border)}
+.protein-table td{padding:10px 12px;font-size:13px;border-bottom:1px solid rgba(42,42,61,0.6)}
+.top-pick{background:rgba(74,222,128,0.06)!important}
+.cheat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.cheat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;transition:transform .2s}
+.cheat-card:hover{transform:translateY(-2px);border-color:var(--accent2)}
+.cheat-emoji{font-size:32px;margin-bottom:8px;display:block}
+.cheat-name{font-size:15px;font-weight:600;color:#fff;margin-bottom:4px}
+.cheat-cals{font-size:12px;color:var(--accent2);font-weight:600;margin-bottom:6px}
+.cheat-desc{font-size:12px;color:var(--muted);line-height:1.6}
+.cheat-macros{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.protocol-grid{display:grid;gap:16px}
+.proto-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px}
+.proto-icon{font-size:32px;margin-bottom:10px;display:block}
+.proto-title{font-family:var(--font-head);font-size:22px;letter-spacing:1px;color:#fff;margin-bottom:6px}
+.proto-body{font-size:13px;color:var(--muted);line-height:1.8}
+.proto-highlight{background:rgba(245,200,66,0.08);border-left:3px solid var(--accent);padding:12px 16px;margin-top:12px;font-size:13px;color:var(--text)}
+.overload-steps{display:grid;gap:8px;margin-top:12px}
+.ol-step{display:flex;gap:12px;align-items:flex-start}
+.ol-num{flex-shrink:0;width:24px;height:24px;background:var(--accent);color:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-top:2px}
+.ol-text{font-size:13px;color:var(--muted);line-height:1.6}
+.alert{background:rgba(232,83,58,0.08);border:1px solid rgba(232,83,58,0.2);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--accent2);margin-top:16px}
+.pill{display:inline-flex;padding:3px 10px;border-radius:12px;font-size:10px;font-weight:600}
+.pill-gold{background:rgba(245,200,66,0.15);color:var(--accent)}
+footer{text-align:center;padding:24px;color:var(--muted);font-size:12px;border-top:1px solid var(--border);margin-top:40px}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-tag">⚡ Custom Muscle Tracker Pro</div>
+  <h1>BUILD YOUR<br><span>BODY.</span> OWN YOUR<br>GAINS.</h1>
+  <p class="hero-sub">Designed for a 22-year-old vegetarian male · Goal: 45kg → Lean Bulk · Student Budget</p>
+  <div class="stats-bar">
+    <div class="stat-item"><div class="stat-num">3000+</div><div class="stat-label">Cal/day target</div></div>
+    <div class="stat-item"><div class="stat-num">120g</div><div class="stat-label">Protein/day</div></div>
+    <div class="stat-item"><div class="stat-num">5</div><div class="stat-label">Muscle groups</div></div>
+    <div class="stat-item"><div class="stat-num">800</div><div class="stat-label">Cal mass gainer</div></div>
+  </div>
+</div>
+<nav class="nav">
+  <button class="nav-btn active" onclick="showPage('workout',this)">💪 Workout Tracker</button>
+  <button class="nav-btn" onclick="showPage('diet',this)">🥗 Diet Plan</button>
+  <button class="nav-btn" onclick="showPage('protein',this)">🔬 Protein Vault</button>
+  <button class="nav-btn" onclick="showPage('cheat',this)">🍛 Clean Cheats</button>
+  <button class="nav-btn" onclick="showPage('protocol',this)">⚗️ Growth Protocol</button>
+</nav>
+<div id="page-workout" class="page active">
+  <div class="section-title">Choose-Your-Day Muscle Library</div>
+  <p class="section-sub">Pick a muscle group — your 4 exercises + success log appear instantly.</p>
+  <div class="muscle-grid">
+    <div class="muscle-card" onclick="showMuscle('chest',this)"><span class="muscle-icon">🏋️</span><div class="muscle-name">Chest Day</div><div class="muscle-tag">Pushing Power</div></div>
+    <div class="muscle-card" onclick="showMuscle('back',this)"><span class="muscle-icon">🦅</span><div class="muscle-name">Back Day</div><div class="muscle-tag">Pulling Strength</div></div>
+    <div class="muscle-card" onclick="showMuscle('shoulders',this)"><span class="muscle-icon">🔱</span><div class="muscle-name">Shoulder Day</div><div class="muscle-tag">Width & Shape</div></div>
+    <div class="muscle-card" onclick="showMuscle('legs',this)"><span class="muscle-icon">🦵</span><div class="muscle-name">Leg Day</div><div class="muscle-tag">The Foundation</div></div>
+    <div class="muscle-card" onclick="showMuscle('arms',this)"><span class="muscle-icon">💪</span><div class="muscle-name">Arm Day</div><div class="muscle-tag">Biceps + Triceps</div></div>
+  </div>
+  <div id="muscle-chest" class="exercise-panel">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px"><span style="font-family:var(--font-head);font-size:24px;color:var(--accent)">CHEST DAY</span><span class="badge badge-amber">Pushing Power</span></div>
+    <div class="ex-grid">
+      <div class="ex-card"><div class="ex-num">EX 01</div><div class="ex-name">Push-Ups (Wide Grip)</div><div class="ex-sets">3 sets × 12–15 reps · 60s rest</div><div class="ex-tip">Keep core tight, chest nearly touches floor</div></div>
+      <div class="ex-card"><div class="ex-num">EX 02</div><div class="ex-name">Dumbbell Chest Press</div><div class="ex-sets">3 sets × 10–12 reps · 90s rest</div><div class="ex-tip">Lower slowly — 3 sec down, explode up</div></div>
+      <div class="ex-card"><div class="ex-num">EX 03</div><div class="ex-name">Incline Push-Ups</div><div class="ex-sets">3 sets × 12 reps · 60s rest</div><div class="ex-tip">Feet on chair targets upper chest</div></div>
+      <div class="ex-card"><div class="ex-num">EX 04</div><div class="ex-name">Dumbbell Fly (Floor)</div><div class="ex-sets">3 sets × 10 reps · 90s rest</div><div class="ex-tip">Light weight, feel the stretch in chest</div></div>
+    </div>
+    <div id="log-chest"></div>
+  </div>
+  <div id="muscle-back" class="exercise-panel">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px"><span style="font-family:var(--font-head);font-size:24px;color:var(--accent)">BACK DAY</span><span class="badge badge-green">Pulling Strength</span></div>
+    <div class="ex-grid">
+      <div class="ex-card"><div class="ex-num">EX 01</div><div class="ex-name">Dumbbell Row (Each Arm)</div><div class="ex-sets">3 sets × 10–12 reps · 60s rest</div><div class="ex-tip">Elbow to ceiling, squeeze at top</div></div>
+      <div class="ex-card"><div class="ex-num">EX 02</div><div class="ex-name">Resistance Band Pull-Apart</div><div class="ex-sets">3 sets × 15 reps · 45s rest</div><div class="ex-tip">Great for rear delts + mid-back width</div></div>
+      <div class="ex-card"><div class="ex-num">EX 03</div><div class="ex-name">Chair-Assisted Pull-Up</div><div class="ex-sets">3 sets × 6–8 reps · 90s rest</div><div class="ex-tip">Use chair for support, build up slowly</div></div>
+      <div class="ex-card"><div class="ex-num">EX 04</div><div class="ex-name">Superman Hold</div><div class="ex-sets">3 sets × 12 reps · 45s rest</div><div class="ex-tip">Lie face down, lift chest + legs, hold 2s</div></div>
+    </div>
+    <div id="log-back"></div>
+  </div>
+  <div id="muscle-shoulders" class="exercise-panel">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px"><span style="font-family:var(--font-head);font-size:24px;color:var(--accent)">SHOULDER DAY</span><span class="badge badge-red">Width & Shape</span></div>
+    <div class="ex-grid">
+      <div class="ex-card"><div class="ex-num">EX 01</div><div class="ex-name">Dumbbell Overhead Press</div><div class="ex-sets">3 sets × 10–12 reps · 90s rest</div><div class="ex-tip">Core tight, press straight overhead</div></div>
+      <div class="ex-card"><div class="ex-num">EX 02</div><div class="ex-name">Lateral Raises</div><div class="ex-sets">3 sets × 12–15 reps · 60s rest</div><div class="ex-tip">Slight forward lean, thumbs down</div></div>
+      <div class="ex-card"><div class="ex-num">EX 03</div><div class="ex-name">Front Raises</div><div class="ex-sets">3 sets × 12 reps · 60s rest</div><div class="ex-tip">Control the lowering — don't swing</div></div>
+      <div class="ex-card"><div class="ex-num">EX 04</div><div class="ex-name">Pike Push-Ups</div><div class="ex-sets">3 sets × 10 reps · 60s rest</div><div class="ex-tip">Hips high, mimics overhead press</div></div>
+    </div>
+    <div id="log-shoulders"></div>
+  </div>
+  <div id="muscle-legs" class="exercise-panel">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px"><span style="font-family:var(--font-head);font-size:24px;color:var(--accent)">LEG DAY</span><span class="badge badge-green">The Foundation</span><span class="pill pill-gold">Most Important</span></div>
+    <div class="alert">⚡ Leg day releases the most testosterone and growth hormone — #1 driver of full-body muscle gain. Never skip it.</div>
+    <div class="ex-grid" style="margin-top:14px">
+      <div class="ex-card"><div class="ex-num">EX 01</div><div class="ex-name">Bodyweight Squat</div><div class="ex-sets">4 sets × 15–20 reps · 60s rest</div><div class="ex-tip">Thighs parallel to floor, knees over toes</div></div>
+      <div class="ex-card"><div class="ex-num">EX 02</div><div class="ex-name">Dumbbell Goblet Squat</div><div class="ex-sets">3 sets × 12 reps · 90s rest</div><div class="ex-tip">Hold one DB at chest for great depth</div></div>
+      <div class="ex-card"><div class="ex-num">EX 03</div><div class="ex-name">Reverse Lunges</div><div class="ex-sets">3 sets × 10 reps each · 60s rest</div><div class="ex-tip">Step back — easier on knees</div></div>
+      <div class="ex-card"><div class="ex-num">EX 04</div><div class="ex-name">Calf Raises (Stair Edge)</div><div class="ex-sets">3 sets × 20 reps · 45s rest</div><div class="ex-tip">Full range, hold at top 1 second</div></div>
+    </div>
+    <div id="log-legs"></div>
+  </div>
+  <div id="muscle-arms" class="exercise-panel">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px"><span style="font-family:var(--font-head);font-size:24px;color:var(--accent)">ARM DAY</span><span class="badge badge-amber">Biceps + Triceps</span></div>
+    <div class="ex-grid">
+      <div class="ex-card"><div class="ex-num">EX 01</div><div class="ex-name">Dumbbell Bicep Curl</div><div class="ex-sets">3 sets × 12 reps · 60s rest</div><div class="ex-tip">Rotate wrist at top for peak contraction</div></div>
+      <div class="ex-card"><div class="ex-num">EX 02</div><div class="ex-name">Hammer Curls</div><div class="ex-sets">3 sets × 10 reps · 60s rest</div><div class="ex-tip">Neutral grip builds arm thickness</div></div>
+      <div class="ex-card"><div class="ex-num">EX 03</div><div class="ex-name">Tricep Dips (Chair)</div><div class="ex-sets">3 sets × 10–12 reps · 75s rest</div><div class="ex-tip">Keep elbows close, don't flare out</div></div>
+      <div class="ex-card"><div class="ex-num">EX 04</div><div class="ex-name">Overhead Tricep Extension</div><div class="ex-sets">3 sets × 12 reps · 60s rest</div><div class="ex-tip">Elbows close to head, squeeze at bottom</div></div>
+    </div>
+    <div id="log-arms"></div>
+  </div>
+  <div id="no-muscle-selected" style="text-align:center;padding:40px;color:var(--muted);font-size:14px">👆 Select a muscle group above to load your exercises and success log</div>
+</div>
+<div id="page-diet" class="page">
+  <div class="section-title">Student-Budget Veg Meal Plan</div>
+  <p class="section-sub">Strictly vegetarian · Approx. 3000–3200 calories · Indian kitchen staples</p>
+  <div class="macro-bar">
+    <div class="macro-item"><div class="macro-val">3100</div><div class="macro-key">Calories</div></div>
+    <div class="macro-item"><div class="macro-val">120g</div><div class="macro-key">Protein</div></div>
+    <div class="macro-item"><div class="macro-val">380g</div><div class="macro-key">Carbs</div></div>
+  </div>
+  <div class="meal-grid">
+    <div class="meal-card"><div class="meal-header"><span class="meal-time">🌅 7:00 AM — Morning Fuel</span><span class="meal-cals">~550 cal</span></div><div class="meal-item">2 glasses full-fat milk with 1 tbsp chyawanprash</div><div class="meal-item">4 soaked almonds + 4 walnuts</div><div class="meal-item">2 bananas</div></div>
+    <div class="meal-card"><div class="meal-header"><span class="meal-time">🕙 10:00 AM — Pre-Workout</span><span class="meal-cals">~400 cal</span></div><div class="meal-item">2 whole wheat rotis with peanut butter + banana</div><div class="meal-item">1 glass milk or 1 cup curd</div></div>
+    <div class="meal-card"><div class="meal-header"><span class="meal-time">🏋️ 1:00 PM — Post-Workout Lunch</span><span class="meal-cals">~750 cal</span></div><div class="meal-item">2 cups rice or 4 rotis</div><div class="meal-item">1 full bowl rajma / chana / dal (300g)</div><div class="meal-item">100g paneer sabzi with ghee tadka</div><div class="meal-item">1 bowl curd + salad</div></div>
+    <div class="meal-card"><div class="meal-header"><span class="meal-time">🕓 4:00 PM — Evening Snack</span><span class="meal-cals">~300 cal</span></div><div class="meal-item">1 cup roasted chana + handful peanuts</div><div class="meal-item">1 glass lassi (curd + milk + jaggery)</div></div>
+    <div class="meal-card"><div class="meal-header"><span class="meal-time">🌙 8:00 PM — Dinner</span><span class="meal-cals">~650 cal</span></div><div class="meal-item">3–4 rotis with desi ghee</div><div class="meal-item">Soya keema bhurji OR paneer curry (200g)</div><div class="meal-item">1 bowl dal with ghee tempering</div></div>
+    <div class="meal-card"><div class="meal-header"><span class="meal-time">🌜 10:30 PM — Before Bed</span><span class="meal-cals">~250 cal</span></div><div class="meal-item">1 glass warm haldi milk with ghee</div><div class="meal-item">2–3 dates or small handful peanuts</div></div>
+  </div>
+  <div class="shaker-card">
+    <h3>🥤 Homemade Mass Gainer Shake</h3>
+    <p style="font-size:12px;color:var(--muted)">Approx. 800 calories · ~35g protein · Made from kitchen staples</p>
+    <div class="ingredient-list">
+      <div class="ingr"><div class="ingr-name">Full-fat milk — 400ml</div><div class="ingr-cal">~250 cal · 14g protein</div></div>
+      <div class="ingr"><div class="ingr-name">Banana — 2 medium</div><div class="ingr-cal">~180 cal · fast carbs</div></div>
+      <div class="ingr"><div class="ingr-name">Peanut butter — 2 tbsp</div><div class="ingr-cal">~180 cal · 8g protein</div></div>
+      <div class="ingr"><div class="ingr-name">Oats (blended) — 40g</div><div class="ingr-cal">~150 cal · slow carbs</div></div>
+      <div class="ingr"><div class="ingr-name">Curd — 100g</div><div class="ingr-cal">~60 cal · 3g protein</div></div>
+      <div class="ingr"><div class="ingr-name">Desi ghee — 1 tsp</div><div class="ingr-cal">~45 cal · healthy fat</div></div>
+      <div class="ingr"><div class="ingr-name">Jaggery — 1 tbsp</div><div class="ingr-cal">~50 cal · natural sugar</div></div>
+      <div class="ingr"><div class="ingr-name">Mixed nuts — 10g</div><div class="ingr-cal">~65 cal · micronutrients</div></div>
+    </div>
+    <div class="total-cal">~800 <span style="font-size:14px;font-weight:400;font-family:var(--font);color:var(--muted)">Calories per shake</span></div>
+  </div>
+</div>
+<div id="page-protein" class="page">
+  <div class="section-title">The Protein Vault</div>
+  <p class="section-sub">Vegetarian protein sources · Per 100g · ★ = Top 3 student picks</p>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden">
+    <table class="protein-table">
+      <thead><tr><th>Food Source</th><th>Protein/100g</th><th>Best Used As</th><th>Budget</th></tr></thead>
+      <tbody>
+        <tr class="top-pick"><td>⭐ Soya chunks (dry)</td><td style="color:var(--green);font-weight:700">52g</td><td>Curry, bhurji, pulao</td><td><span class="badge badge-green">★ BEST</span></td></tr>
+        <tr class="top-pick"><td>⭐ Roasted chana</td><td style="color:var(--green);font-weight:700">21g</td><td>Snack, trail mix</td><td><span class="badge badge-green">★ BEST</span></td></tr>
+        <tr class="top-pick"><td>⭐ Peanuts / peanut butter</td><td style="color:var(--green);font-weight:700">26g</td><td>Shake, roti spread</td><td><span class="badge badge-green">★ BEST</span></td></tr>
+        <tr><td>Paneer (full fat)</td><td style="color:var(--blue);font-weight:600">18g</td><td>Sabzi, paratha</td><td><span class="badge badge-amber">Moderate</span></td></tr>
+        <tr><td>Rajma (cooked)</td><td style="color:var(--blue);font-weight:600">9g</td><td>Main meal dal</td><td><span class="badge badge-green">Cheap</span></td></tr>
+        <tr><td>Chole / Chickpeas (cooked)</td><td style="color:var(--blue);font-weight:600">9g</td><td>Curry, salad</td><td><span class="badge badge-green">Cheap</span></td></tr>
+        <tr><td>Moong dal (cooked)</td><td style="color:var(--blue);font-weight:600">7g</td><td>Khichdi, dinner</td><td><span class="badge badge-green">Cheap</span></td></tr>
+        <tr><td>Milk (full fat)</td><td style="color:var(--blue);font-weight:600">3.4g</td><td>Shake, golden milk</td><td><span class="badge badge-amber">Daily</span></td></tr>
+        <tr><td>Curd / Dahi</td><td style="color:var(--blue);font-weight:600">3.5g</td><td>Raita, lassi</td><td><span class="badge badge-amber">Daily</span></td></tr>
+        <tr><td>Tofu (firm)</td><td style="color:var(--blue);font-weight:600">8g</td><td>Bhurji, stir-fry</td><td><span class="badge badge-amber">Moderate</span></td></tr>
+        <tr><td>Almonds</td><td style="color:var(--blue);font-weight:600">21g</td><td>Morning soak, snack</td><td><span class="badge badge-red">Expensive</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div id="page-cheat" class="page">
+  <div class="section-title">Clean Bulking Cheat Meals</div>
+  <p class="section-sub">High-calorie, high-protein meals that build muscle — not belly fat</p>
+  <div class="cheat-grid">
+    <div class="cheat-card"><span class="cheat-emoji">🍚</span><div class="cheat-name">Soya Chunk Pulao</div><div class="cheat-cals">~650 cal · 35g protein</div><div class="cheat-desc">Basmati rice with soya chunks, ghee, whole spices, peas and cashews.</div><div class="cheat-macros"><span class="badge badge-green">High Protein</span><span class="badge badge-amber">Carb-Rich</span></div></div>
+    <div class="cheat-card"><span class="cheat-emoji">🫓</span><div class="cheat-name">Stuffed Paneer Paratha</div><div class="cheat-cals">~550 cal · 28g protein</div><div class="cheat-desc">Whole wheat parathas stuffed with spiced paneer, served with thick curd and white butter.</div><div class="cheat-macros"><span class="badge badge-green">High Protein</span><span class="badge badge-amber">Healthy Fats</span></div></div>
+    <div class="cheat-card"><span class="cheat-emoji">🥣</span><div class="cheat-name">Peanut Butter Oats Bowl</div><div class="cheat-cals">~700 cal · 25g protein</div><div class="cheat-desc">Cooked oats with 2 bananas, 3 tbsp peanut butter, honey, milk, and mixed nuts.</div><div class="cheat-macros"><span class="badge badge-green">Clean Calories</span></div></div>
+    <div class="cheat-card"><span class="cheat-emoji">🍛</span><div class="cheat-name">Rajma Chawal (Double)</div><div class="cheat-cals">~800 cal · 30g protein</div><div class="cheat-desc">Double portion of rajma curry over generous rice, drizzled with ghee. Complete amino profile.</div><div class="cheat-macros"><span class="badge badge-green">Complete Amino</span><span class="badge badge-amber">Budget King</span></div></div>
+    <div class="cheat-card"><span class="cheat-emoji">🥞</span><div class="cheat-name">Moong Dal Cheela Stack</div><div class="cheat-cals">~500 cal · 30g protein</div><div class="cheat-desc">6 thick moong dal pancakes with curd, paneer crumble, and coriander chutney.</div><div class="cheat-macros"><span class="badge badge-green">Lean Protein</span></div></div>
+  </div>
+</div>
+<div id="page-protocol" class="page">
+  <div class="section-title">The Growth Protocol</div>
+  <p class="section-sub">The two rules that separate those who grow from those who stay the same</p>
+  <div class="protocol-grid">
+    <div class="proto-card"><span class="proto-icon">⚗️</span><div class="proto-title">Creatine — Your #1 Supplement</div><div class="proto-body">Most researched, most proven supplement in sports science. Especially important for vegetarians whose creatine stores are naturally lower.</div><div class="proto-highlight"><strong style="color:var(--accent)">Daily Dose:</strong> 3–5 grams every day with your post-workout meal or morning milk.<br><br><strong style="color:var(--accent)">Water Rule:</strong> Drink minimum 3–4 litres of water daily. Creatine pulls water into muscle cells — dehydration = cramps instead of gains.</div></div>
+    <div class="proto-card"><span class="proto-icon">📈</span><div class="proto-title">Progressive Overload — The Golden Law</div><div class="proto-body">Your muscle grows when forced to handle more stress than last time. Same weight, same reps every week = no growth. Make it uncomfortable to make it grow.</div><div class="proto-highlight"><strong style="color:var(--accent)">Every week, do ONE of these:</strong></div><div class="overload-steps"><div class="ol-step"><div class="ol-num">1</div><div class="ol-text">Add weight — even 1kg more counts</div></div><div class="ol-step"><div class="ol-num">2</div><div class="ol-text">Add reps — 3×10 becomes 3×12</div></div><div class="ol-step"><div class="ol-num">3</div><div class="ol-text">Add a set — 3 sets becomes 4 sets</div></div><div class="ol-step"><div class="ol-num">4</div><div class="ol-text">Slow the negative — lower in 4 seconds instead of 2</div></div></div></div>
+    <div class="proto-card"><span class="proto-icon">😴</span><div class="proto-title">Sleep — The Hidden Protocol</div><div class="proto-body">Muscles are built while you sleep, not in the gym. Your workout creates the signal, food provides the material, sleep is when construction happens.</div><div class="proto-highlight"><strong style="color:var(--accent)">Target:</strong> 8–9 hours every night. Sleep before 11pm. Growth hormone peaks during deep sleep between 10pm–2am.</div></div>
+  </div>
+  <div style="margin-top:24px;background:rgba(245,200,66,0.06);border:1px solid rgba(245,200,66,0.2);border-radius:14px;padding:20px;text-align:center">
+    <div style="font-family:var(--font-head);font-size:18px;letter-spacing:1px;color:var(--accent);margin-bottom:8px">YOUR WEEKLY SUCCESS FORMULA</div>
+    <div style="font-size:13px;color:var(--muted);line-height:2.2">Train 4–5 days/week · Pick muscle group daily · 3000+ calories · Log your weights · 3–5g creatine + 3.5L water · 8 hours sleep · Beat one number each week<br><br><strong style="color:var(--accent);font-size:15px">Consistency × Progressive Overload × Nutrition = Your New Body</strong></div>
+  </div>
+</div>
+<footer>Built for a 22-year-old vegetarian warrior · Every meal, every rep, every gram of protein counts · Stay consistent.</footer>
+<script>
+var muscleExs={chest:['Push-Ups (Wide Grip)','Dumbbell Chest Press','Incline Push-Ups','Dumbbell Fly (Floor)'],back:['Dumbbell Row (Each Arm)','Resistance Band Pull-Apart','Chair-Assisted Pull-Up','Superman Hold'],shoulders:['Dumbbell Overhead Press','Lateral Raises','Front Raises','Pike Push-Ups'],legs:['Bodyweight Squat','Dumbbell Goblet Squat','Reverse Lunges','Calf Raises'],arms:['Dumbbell Bicep Curl','Hammer Curls','Tricep Dips (Chair)','Overhead Tricep Extension']};
+function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');btn.classList.add('active')}
+function showMuscle(m,card){document.querySelectorAll('.muscle-card').forEach(c=>c.classList.remove('active'));document.querySelectorAll('.exercise-panel').forEach(p=>p.classList.remove('active'));document.getElementById('no-muscle-selected').style.display='none';card.classList.add('active');document.getElementById('muscle-'+m).classList.add('active');buildLog(m)}
+function buildLog(m){var exs=muscleExs[m];var today=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'});var h='<div class="log-box"><h3>📋 Success Log — '+today+'</h3><div class="log-row" style="font-size:11px;color:var(--muted)"><span>EXERCISE</span><span style="text-align:center">KG USED</span><span style="text-align:center">REPS DONE</span></div>';exs.forEach(function(ex,i){var k=m+'_'+i;var kg='',rp='';try{kg=localStorage.getItem(k+'_kg')||'';rp=localStorage.getItem(k+'_reps')||''}catch(e){}h+='<div class="log-row"><span class="log-label">'+ex+'</span><input class="log-input" type="number" placeholder="kg" value="'+kg+'" oninput="save(\''+k+'_kg\',this.value)" min="0" step="0.5"><input class="log-input" type="number" placeholder="reps" value="'+rp+'" oninput="save(\''+k+'_reps\',this.value)" min="0"></div>'});h+='<button class="copy-btn" onclick="copyLog(\''+m+'\')">📋 Copy log to notes</button></div>';document.getElementById('log-'+m).innerHTML=h}
+function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function copyLog(m){var exs=muscleExs[m];var today=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'});var t='🏋️ '+m.toUpperCase()+' DAY — '+today+'\n'+'─'.repeat(35)+'\n';exs.forEach(function(ex,i){var k=m+'_'+i;var kg='__',rp='__';try{kg=localStorage.getItem(k+'_kg')||'__';rp=localStorage.getItem(k+'_reps')||'__'}catch(e){}t+=ex+'\n  Weight: '+kg+'kg × '+rp+' reps\n'});t+='\n💪 Next week: beat one number above!';navigator.clipboard.writeText(t).then(function(){alert('Copied! Paste in your phone notes 📱')}).catch(function(){alert(t)})}
+</script>
+</body>
+</html>
